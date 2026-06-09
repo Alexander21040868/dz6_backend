@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Вход</title>
+</head>
+<body>
+<h2>Вход в систему</h2>
+
+<div id="error" style="color: red;"></div>
+
+<form id="loginForm">
+    <div>
+        <label>Имя пользователя:
+            <input type="text" name="username" />
+        </label>
+    </div>
+    <div>
+        <label>Пароль:
+            <input type="password" name="password" />
+        </label>
+    </div>
+    <div>
+        <input type="submit" value="Войти" />
+    </div>
+</form>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const form = event.target;
+        const response = await fetch('/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: form.username.value,
+                password: form.password.value
+            })
+        });
+
+        if (!response.ok) {
+            document.getElementById('error').textContent = 'Неверное имя пользователя или пароль.';
+            return;
+        }
+
+        const data = await response.json();
+        localStorage.setItem('token', data.token);
+        window.location.href = '/jwt-home.html';
+    });
+</script>
+</body>
+</html>

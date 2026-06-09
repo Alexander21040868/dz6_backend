@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Главная</title>
+</head>
+<body>
+<h1>Добро пожаловать!</h1>
+<p id="greeting">Загрузка...</p>
+<a href="#" id="logout">Выйти</a>
+
+<script>
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+        window.location.href = '/jwt-login.html';
+    }
+
+    fetch('/me', {
+        headers: { 'Authorization': 'Bearer ' + token }
+    })
+        .then(response => {
+            if (!response.ok) {
+                localStorage.removeItem('token');
+                window.location.href = '/jwt-login.html';
+                return;
+            }
+            return response.text();
+        })
+        .then(text => {
+            document.getElementById('greeting').textContent = text;
+        });
+
+    document.getElementById('logout').addEventListener('click', (event) => {
+        event.preventDefault();
+        localStorage.removeItem('token');
+        window.location.href = '/jwt-login.html';
+    });
+</script>
+</body>
+</html>
